@@ -140,6 +140,8 @@ h1,h2{margin:0}
 .admin-entry{display:inline-flex;align-items:center;gap:6px;color:#d9c7e3;font-size:13px;padding:8px 10px;border:1px solid #4a3560;border-radius:999px;background:transparent;cursor:pointer}
 .admin-overlay{position:fixed;inset:0;z-index:100001;background:rgba(8,4,12,.88);display:none;align-items:flex-start;justify-content:center;padding:14px;overflow:auto}
 .admin-overlay.open{display:flex}
+.admin-overlay{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.admin-open{overflow:hidden}
 .admin-panel{width:min(760px,100%);margin:18px auto;background:#24162f;border:1px solid #e0b84c;border-radius:18px;padding:18px;color:#f6ecf3;box-shadow:0 20px 70px #0009}
 .admin-panel h2,.admin-panel h3{margin:0 0 12px;color:#e0b84c}
 .admin-panel p{line-height:1.7;color:#d9c7e3}
@@ -424,8 +426,8 @@ h1,h2{margin:0}
     }catch(err){ console.warn('Supabase catalog unavailable; showing embedded catalog.',err); }
   }
 
-  function showAdmin(){overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');}
-  function hideAdmin(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');}
+  function showAdmin(){overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');document.body.classList.add('admin-open');document.documentElement.style.overflow='hidden';}
+  function hideAdmin(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');document.body.classList.remove('admin-open');document.documentElement.style.overflow='';}
   $('openAdminPanel').addEventListener('click',showAdmin);
   $('closeAdminPanel').addEventListener('click',hideAdmin);
   overlay.addEventListener('click',e=>{if(e.target===overlay)hideAdmin();});
