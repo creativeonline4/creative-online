@@ -475,7 +475,9 @@ body.admin-open{overflow:hidden}
   function renderPublicProducts(rows){
     const host=$('publicCategories');
     const counts={};rows.forEach(p=>{counts[p.category]=(counts[p.category]||0)+1;});
-    if(host){host.replaceChildren();currentCategories.filter(c=>c.is_active!==false).forEach(c=>{
+    // الأقسام الفاضية (0 منتج) ما بتظهرش للزوار، وبتظهر أول ما تضيفي فيها منتج
+    const visibleCats=currentCategories.filter(c=>c.is_active!==false&&(counts[c.slug]||0)>0);
+    if(host){host.replaceChildren();visibleCats.forEach(c=>{
       const a=document.createElement('a');a.className='cat';a.href='#'+c.slug;
       const b=document.createElement('b');b.textContent=c.name;
       const span=document.createElement('span');span.textContent=(counts[c.slug]||0)+' منتج';
@@ -484,8 +486,9 @@ body.admin-open{overflow:hidden}
     // Keep the embedded catalog intact if the database has not been migrated yet.
     if(!rows.length)return;
     ['esdal','pajamas','outer'].forEach(id=>document.getElementById(id)?.remove());
+    document.querySelectorAll('.product-category-section').forEach(n=>n.remove()); // يمنع تكرار الأقسام لو التحميل اتكرر
     const orderSection=$('order');
-    currentCategories.filter(c=>c.is_active!==false).forEach((category,index)=>{
+    visibleCats.forEach((category,index)=>{
       const section=document.createElement('section');section.className='section product-category-section'+(index%2?' soft':'');section.id=category.slug;
       const head=document.createElement('div');head.className='sec-head';
       const h=document.createElement('h2');h.textContent=category.name;
