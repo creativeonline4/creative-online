@@ -288,6 +288,80 @@ h1,h2{margin:0}
   .detail-order { min-height: 60px; font-size: 19px; }
   .detail-nav { width: 50px; height: 50px; font-size: 31px; }
 }
+
+
+/* Full-screen product details for portrait phones using Desktop Site.
+   The normal mobile layout remains unchanged. */
+@media (min-width: 900px) and (orientation: portrait) {
+  .product-detail {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    padding: 0;
+    margin: 0;
+    align-items: stretch;
+    justify-content: stretch;
+    overflow: hidden;
+  }
+  .detail-panel {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    min-height: 0;
+    margin: 0;
+    padding: clamp(14px, 2.2vw, 24px);
+    padding-top: clamp(52px, 7vh, 76px);
+    gap: 14px;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+  .detail-panel > h3 {
+    width: 100%;
+    margin: 0 0 4px;
+    font-size: clamp(22px, 2.8vw, 32px);
+    line-height: 1.35;
+    text-align: center;
+  }
+  .detail-panel > .detail-gallery {
+    width: 100%;
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+  .detail-image {
+    display: block;
+    width: 100%;
+    height: 58vh;
+    height: 58dvh;
+    max-height: 900px;
+    object-fit: contain;
+  }
+  .detail-count { font-size: 16px; }
+  .detail-color-list { gap: 10px; justify-content: center; }
+  .detail-color { font-size: 16px; padding: 9px 16px; }
+  .detail-availability { font-size: 16px; text-align: center; }
+  .detail-price, #detailPrice { font-size: clamp(23px, 2.8vw, 30px); text-align: center; }
+  .detail-order { width: 100%; min-height: 60px; font-size: 19px; flex: 0 0 auto; }
+  .detail-close { position: fixed; top: 10px; left: 10px; }
+}
+
+
+/* معاينة الصور المحفوظة داخل نموذج تعديل المنتج */
+#savedProductImagesPreview{margin-top:10px;padding:12px;border:1px solid rgba(220,190,255,.35);border-radius:14px;background:rgba(15,8,30,.22)}
+#savedProductImagesPreview .saved-images-title{display:block;margin-bottom:10px;color:var(--gold);font-weight:700}
+#savedProductImagesPreview .saved-images-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+#savedProductImagesPreview .saved-image-item{margin:0;min-width:0}
+#savedProductImagesPreview img{display:block;width:100%;height:112px;object-fit:contain;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.2);border-radius:10px}
+#savedProductImagesPreview figcaption{margin-top:5px;text-align:center;font-size:12px;color:var(--text);opacity:.85}
 </style>
 </head>
 
@@ -429,6 +503,7 @@ h1,h2{margin:0}
           <label class="wide">الألوان غير المتاحة حاليًا (افصل بينها بفاصلة)<input id="productUnavailableColors" placeholder="مثال: بيج، وردي"></label>
           <p class="wide hint">مهم: الصورة الأولى تخص اللون الأول، والثانية تخص اللون الثاني، وهكذا. اكتب هنا أسماء الألوان غير المتاحة فقط.</p>
           <label class="wide">صور المنتج<input id="productImages" type="file" accept="image/*" multiple></label>
+          <div class="wide" id="savedProductImagesPreview" hidden aria-live="polite"></div>
         </div>
         <div class="admin-actions"><button class="admin-btn" type="submit" id="saveProductButton">حفظ المنتج</button><button class="admin-btn secondary" type="button" id="cancelProductForm">إلغاء</button></div>
       </form>
@@ -627,6 +702,31 @@ h1,h2{margin:0}
   }
   $('adminRefresh').addEventListener('click',refreshAdmin);
 
+  function renderSavedProductImages(product){
+    const box=$('savedProductImagesPreview');
+    if(!box)return;
+    box.replaceChildren();
+    const urls=Array.isArray(product?.image_urls)?product.image_urls.filter(url=>typeof url==='string'&&/^https?:\/\//i.test(url)):[];
+    if(!urls.length){box.hidden=true;return;}
+    box.hidden=false;
+    const heading=document.createElement('strong');
+    heading.className='saved-images-title';
+    heading.textContent='الصور الحالية للمنتج';
+    box.appendChild(heading);
+    const grid=document.createElement('div');
+    grid.className='saved-images-grid';
+    urls.forEach((url,index)=>{
+      const figure=document.createElement('figure');
+      figure.className='saved-image-item';
+      const img=document.createElement('img');
+      img.src=url;img.alt='صورة المنتج الحالية '+(index+1);img.loading='lazy';
+      const caption=document.createElement('figcaption');
+      caption.textContent='الصورة '+(index+1);
+      figure.append(img,caption);grid.appendChild(figure);
+    });
+    box.appendChild(grid);
+  }
+
   function openProductForm(product){
     editingProduct=product||null;$('productForm').hidden=false;
     $('productFormHeading').textContent=product?'تعديل منتج':'إضافة منتج';
@@ -634,7 +734,7 @@ h1,h2{margin:0}
     $('productCategory').value=product?.category||'outer';$('productPrice').value=product?.price_egp??1500;
     $('productCode').value=product?.product_code||'';$('productDescription').value=product?.description||'';
     $('productSizes').value=(product?.sizes||[]).join(', ');$('productColors').value=(product?.colors||[]).join(', ');$('productUnavailableColors').value=(product?.unavailable_colors||[]).join(', ');
-    $('productImages').value='';$('productForm').scrollIntoView({behavior:'smooth',block:'start'});
+    $('productImages').value='';renderSavedProductImages(product);$('productForm').scrollIntoView({behavior:'smooth',block:'start'});
   }
   $('newProductButton').addEventListener('click',()=>openProductForm(null));
   $('cancelProductForm').addEventListener('click',()=>{$('productForm').hidden=true;editingProduct=null;});
