@@ -68,8 +68,22 @@ h1,h2{margin:0}
 .car::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;scroll-snap-align:start;position:relative;min-width:0}
 .multi .slide{flex-basis:88%}
+.gallery-nav{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 7px;pointer-events:none;z-index:2}
+.gallery-nav button{pointer-events:auto;width:34px;height:34px;border:1px solid #ffffff88;border-radius:50%;background:#1b1124cc;color:#fff;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 10px #0005}
+.gallery-nav button:disabled{opacity:.25;cursor:default}
+.gallery-count{position:absolute;bottom:9px;left:9px;z-index:2;background:#1b1124cc;color:#fff;border:1px solid #ffffff55;border-radius:999px;padding:3px 9px;font-size:11px;pointer-events:none}
 .slide img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center top;border-radius:14px;background:var(--card);border:1px solid var(--edge)}
 .chip{position:absolute;bottom:10px;right:10px;background:var(--bg);color:var(--text);font-size:13px;font-weight:700;padding:3px 12px;border-radius:999px;border:1px solid var(--gold)}
+.color-summary{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+.color-option{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--edge);background:var(--bg-soft);color:var(--text);border-radius:999px;padding:4px 9px;font-size:12px;font-weight:700}
+.color-option .stock{font-size:11px;color:#a9e5b6}
+.color-option.unavailable{border-color:#a94b5a}
+.color-option.unavailable .stock{color:#ff9eaa}
+.stock-line{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:13px;font-weight:800;margin:6px 0}
+.stock-line.available{background:#173d2b;color:#a9e5b6}
+.stock-line.unavailable{background:#4a2028;color:#ffb3bd}
+.lb-color-options{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.img-item select{min-height:36px;padding:6px 8px;font-size:13px;border-radius:8px;border:1px solid #60496e;background:#1b1124;color:#fff;font:inherit}
 .badge{position:absolute;top:10px;right:10px;z-index:1;background:var(--gold);color:var(--bg);font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;pointer-events:none}
 .code{display:flex;align-items:baseline;gap:8px}
 .code span{color:var(--muted);font-size:14px;font-weight:600}
@@ -117,22 +131,39 @@ h1,h2{margin:0}
 
 /* تكبير صور المنتجات عند الضغط عليها */
 .slide img { cursor: zoom-in; }
-.image-lightbox {
-  position: fixed; inset: 0; z-index: 99999;
-  display: none; align-items: center; justify-content: center;
-  padding: 18px; background: rgba(0,0,0,.92);
-}
-.image-lightbox.open { display: flex; }
-.image-lightbox img {
-  display: block; max-width: 100%; max-height: 92vh;
-  width: auto; height: auto; object-fit: contain;
-  border-radius: 10px; cursor: zoom-out;
-}
-.image-lightbox button {
-  position: absolute; top: 14px; left: 14px;
-  width: 44px; height: 44px; border: 0; border-radius: 50%;
-  background: #fff; color: #111; font-size: 28px;
-  line-height: 1; cursor: pointer;
+.image-lightbox{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.94);overflow:auto}
+.image-lightbox.open{display:flex}
+.lightbox-shell{width:min(1100px,100%);max-height:96vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,300px);gap:18px;align-items:center;direction:rtl}
+.lightbox-stage{position:relative;min-width:0;height:min(82vh,850px);display:flex;align-items:center;justify-content:center;overflow:hidden;background:#09070b;border:1px solid #ffffff22;border-radius:14px;touch-action:none}
+.image-lightbox img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:8px;transform-origin:center center;cursor:grab;user-select:none;-webkit-user-drag:none;transition:transform .08s linear}
+.image-lightbox img.zoomed{cursor:grabbing}
+.lightbox-close{position:fixed;top:14px;left:14px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#111;font-size:28px;line-height:1;cursor:pointer;z-index:5}
+.lightbox-arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border:1px solid #ffffff66;border-radius:50%;background:#1b1124cc;color:#fff;font-size:26px;cursor:pointer;z-index:3}
+.lightbox-prev{right:12px}.lightbox-next{left:12px}
+.lightbox-tools{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:7px;align-items:center;background:#1b1124dd;padding:6px;border-radius:999px;z-index:3;white-space:nowrap}
+.lightbox-tools{display:none!important}
+.lightbox-tools button{position:static;width:36px;height:36px;border:1px solid #ffffff55;border-radius:50%;background:#34243e;color:#fff;font-size:20px;cursor:pointer}
+.lightbox-tools span{font-size:12px;min-width:52px;text-align:center;color:#fff}
+.lightbox-info{background:#24162f;border:1px solid #e0b84c;border-radius:14px;padding:18px;color:#f6ecf3;max-height:82vh;overflow:auto}
+.lightbox-info h3{margin:0 0 8px;color:#e8b4bd;font-size:20px}
+.lightbox-info .lb-code{color:#e0b84c;font-weight:800;margin-bottom:8px}
+.lightbox-info .lb-price{font-size:22px;font-weight:800;margin:12px 0}
+.lightbox-info .lb-description,.lightbox-info .lb-sizes,.lightbox-info .lb-color{color:#d9c7e3;line-height:1.8;font-size:14px;margin:6px 0}
+.lb-color-options{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.lb-color-options button{border:1px solid #ffffff55;border-radius:9px;padding:7px 10px;background:#34243e;color:#fff;font:inherit;font-size:13px;cursor:pointer}.lb-color-options button.selected{border-color:#e0b84c;background:#4a3457;box-shadow:0 0 0 1px #e0b84c inset}.lb-color-options button.unavailable{opacity:.6;text-decoration:line-through}
+.lightbox-order{display:flex;align-items:center;justify-content:center;margin-top:14px;min-height:46px;border-radius:10px;background:#e0b84c;color:#1b1124;font-weight:800;text-decoration:none}
+@media(max-width:700px){
+  /* عرض مريح للموبايل: تصغير مساحة الصورة وإبقاء تفاصيل الطلب ظاهرة */
+  .image-lightbox{padding:58px 8px 8px;overflow:hidden;align-items:flex-start}
+  .lightbox-shell{grid-template-columns:1fr;gap:8px;max-height:calc(100dvh - 68px);width:100%;align-content:start}
+  .lightbox-stage{height:36dvh;min-height:190px;max-height:300px}
+  .lightbox-info{max-height:48dvh;overflow-y:auto;padding:10px 12px;overscroll-behavior:contain}
+  .lightbox-info h3{font-size:18px;margin-bottom:5px}
+  .lightbox-info .lb-price{font-size:19px;margin:7px 0}
+  .lightbox-info .lb-description,.lightbox-info .lb-sizes,.lightbox-info .lb-color{line-height:1.55;margin:4px 0}
+  .lb-color-options{gap:5px;margin:7px 0}
+  .lb-color-options button{padding:6px 8px}
+  .lightbox-order{position:sticky;bottom:0;margin-top:8px;min-height:44px;box-shadow:0 -5px 10px #24162f}
+  .lightbox-close{top:8px;left:8px}
 }
 
 
@@ -177,41 +208,6 @@ body.admin-open{overflow:hidden}
 .slide .broken{aspect-ratio:3/4;background:#2c1c3b;border:1px solid #4a3560;border-radius:14px;display:grid;place-items:center;color:#d9c7e3;font-size:13px;text-align:center;padding:8px}
 @media(max-width:560px){.admin-form{grid-template-columns:1fr}.admin-form .wide{grid-column:auto}.admin-row{align-items:flex-start;flex-direction:column}}
 
-
-/* ===== نافذة تفاصيل المنتج: اختيار اللون والطلب ===== */
-.card .slide img{cursor:pointer}
-.pm{position:fixed;inset:0;z-index:99990;display:none;align-items:flex-end;justify-content:center;background:rgba(8,4,12,.82)}
-.pm.open{display:flex}
-body.pm-open{overflow:hidden}
-.pm-sheet{position:relative;width:min(960px,100%);max-height:94vh;overflow:auto;overscroll-behavior:contain;background:var(--bg-soft);border:1px solid var(--edge);border-radius:22px 22px 0 0;display:flex;flex-direction:column;gap:0}
-.pm-close{position:absolute;top:12px;left:12px;z-index:3;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#111;font-size:28px;line-height:1;cursor:pointer}
-.pm-gallery{display:flex;flex-direction:column;gap:12px;padding:14px}
-.pm-main{position:relative}
-.pm-main img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center top;border-radius:16px;background:var(--card);border:1px solid var(--edge);cursor:zoom-in}
-.pm-main .pm-hint{position:absolute;bottom:10px;right:10px;background:var(--bg);color:var(--text);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--gold)}
-.pm-thumbs{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:thin}
-.pm-thumb{flex:0 0 auto;width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;color:var(--muted);font:600 12px 'Cairo',sans-serif;cursor:pointer}
-.pm-thumb img{width:60px;height:60px;border-radius:50%;object-fit:cover;object-position:center top;border:2px solid var(--edge);background:var(--card)}
-.pm-thumb.on{color:var(--gold)}
-.pm-thumb.on img{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
-.pm-info{padding:6px 18px 22px;display:flex;flex-direction:column;gap:12px}
-.pm-title{font-size:20px;font-weight:800;line-height:1.5}
-.pm-code{color:var(--muted);font-size:15px}
-.pm-code b{color:var(--gold);font-size:20px;font-weight:800;margin-inline-start:6px}
-.pm-price{font-size:24px;font-weight:800}
-.pm-label{color:var(--muted);font-size:14px;font-weight:600}
-.pm-label b{color:var(--text)}
-.pm-sizes{display:flex;flex-wrap:wrap;gap:8px}
-.pm-size{min-width:52px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--edge);background:transparent;color:var(--text);font:700 15px 'Cairo',sans-serif;cursor:pointer}
-.pm-size.on{background:var(--gold);color:var(--bg);border-color:var(--gold)}
-.pm-order{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:999px;background:var(--gold);color:var(--bg);font-weight:800;font-size:17px}
-.pm-note{color:var(--muted);font-size:13px;margin:0}
-@media (min-width:720px){
-  .pm{align-items:center;padding:24px}
-  .pm-sheet{flex-direction:row;border-radius:22px;max-height:90vh}
-  .pm-gallery{flex:0 0 46%;padding:20px}
-  .pm-info{flex:1;padding:56px 24px 24px}
-}
 </style>
 </head>
 
@@ -283,7 +279,7 @@ body.pm-open{overflow:hidden}
     <h2>ملابس خارجي</h2>
     <p>أطقم وترنجات وفساتين، ابعتيلنا الكود على واتساب</p>
   </div>
-  <div class="grid"><article class="card multi"><div class="car-wrap"><span class="badge">3 صور · اسحبي</span><div class="car" role="group" aria-label="ألوان 195"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 195 لون بيج وأسود" loading="lazy"><span class="chip">بيج وأسود</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 195 لون رمادي وأسود" loading="lazy"><span class="chip">رمادي وأسود</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 195 لون بيج مع جيليه أسود" loading="lazy"><span class="chip">بيج مع جيليه أسود</span></div></div></div><div class="code"><span>كود</span><b dir="ltr">195</b></div><div class="title">ترنج ليوبارد بسوستة</div><div class="sizes"><span>المقاسات</span><bdi dir="ltr">M / L / XL / 2XL</bdi></div><div class="price">1500 جنيه</div><div class="hint">اسحبي الصورة تشوفي الألوان، وابعتيلنا اللون اللي عجبك</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%83%D9%88%D8%AF%20195">اطلبي دلوقتي</a></article><article class="card multi"><div class="car-wrap"><span class="badge">6 صور · اسحبي</span><div class="car" role="group" aria-label="ألوان 372"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 372 لون وردي" loading="lazy"><span class="chip">وردي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 372 لون بني" loading="lazy"><span class="chip">بني</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 372 لون بني" loading="lazy"><span class="chip">بني</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 372 لون بيج" loading="lazy"><span class="chip">بيج</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 372 لون رمادي" loading="lazy"><span class="chip">رمادي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 372 لون بني وبيج" loading="lazy"><span class="chip">بني وبيج</span></div></div></div><div class="code"><span>كود</span><b dir="ltr">372</b></div><div class="title">طقم بقلنسوة وسوستة</div><div class="sizes"><span>المقاسات</span><bdi dir="ltr">مقاس واحد</bdi></div><div class="price">1500 جنيه</div><div class="hint">اسحبي الصورة تشوفي الألوان، وابعتيلنا اللون اللي عجبك</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%83%D9%88%D8%AF%20372">اطلبي دلوقتي</a></article><article class="card multi"><div class="car-wrap"><span class="badge">5 صور · اسحبي</span><div class="car" role="group" aria-label="ألوان 360"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 360 لون بيج" loading="lazy"><span class="chip">بيج</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 360 لون عنابي" loading="lazy"><span class="chip">عنابي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 360 لون رمادي" loading="lazy"><span class="chip">رمادي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 360 لون أسود" loading="lazy"><span class="chip">أسود</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 360 لون وردي" loading="lazy"><span class="chip">وردي</span></div></div></div><div class="code"><span>كود</span><b dir="ltr">360</b></div><div class="title">كارديجان طويل مقلّم</div><div class="sizes"><span>المقاسات</span><bdi dir="ltr">مقاس واحد</bdi></div><div class="price">1500 جنيه</div><div class="hint">اسحبي الصورة تشوفي الألوان، وابعتيلنا اللون اللي عجبك</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%83%D9%88%D8%AF%20360">اطلبي دلوقتي</a></article><article class="card multi"><div class="car-wrap"><span class="badge">8 صور · اسحبي</span><div class="car" role="group" aria-label="ألوان 358"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 358 لون عنابي" loading="lazy"><span class="chip">عنابي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 358 لون سماوي" loading="lazy"><span class="chip">سماوي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 358 لون بيج" loading="lazy"><span class="chip">بيج</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 358 لون بيج" loading="lazy"><span class="chip">بيج</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 358 لون رمادي" loading="lazy"><span class="chip">رمادي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 358 لون أسود" loading="lazy"><span class="chip">أسود</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 358 لون وردي" loading="lazy"><span class="chip">وردي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 358 لون أبيض" loading="lazy"><span class="chip">أبيض</span></div></div></div><div class="code"><span>كود</span><b dir="ltr">358</b></div><div class="title">فستان هودي</div><div class="sizes"><span>المقاسات</span><bdi dir="ltr">مقاس واحد</bdi></div><div class="price">1500 جنيه</div><div class="hint">اسحبي الصورة تشوفي الألوان، وابعتيلنا اللون اللي عجبك</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%83%D9%88%D8%AF%20358">اطلبي دلوقتي</a></article><article class="card multi"><div class="car-wrap"><span class="badge">3 صور · اسحبي</span><div class="car" role="group" aria-label="ألوان 336"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 336 لون أسود" loading="lazy"><span class="chip">أسود</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 336 لون بني" loading="lazy"><span class="chip">بني</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 336 لون بيج" loading="lazy"><span class="chip">بيج</span></div></div></div><div class="code"><span>كود</span><b dir="ltr">336</b></div><div class="title">ترنج بقلنسوة وستراس</div><div class="sizes"><span>المقاسات</span><bdi dir="ltr">M-L  /  XL-2XL</bdi></div><div class="price">1500 جنيه</div><div class="hint">اسحبي الصورة تشوفي الألوان، وابعتيلنا اللون اللي عجبك</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%83%D9%88%D8%AF%20336">اطلبي دلوقتي</a></article><article class="card multi"><div class="car-wrap"><span class="badge">5 صور · اسحبي</span><div class="car" role="group" aria-label="ألوان 396"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 396 لون بني" loading="lazy"><span class="chip">بني</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 396 لون موكا" loading="lazy"><span class="chip">موكا</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 396 لون عنابي" loading="lazy"><span class="chip">عنابي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 396 لون أسود" loading="lazy"><span class="chip">أسود</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 396 لون رمادي" loading="lazy"><span class="chip">رمادي</span></div></div></div><div class="code"><span>كود</span><b dir="ltr">396</b></div><div class="title">ترنج قلنسوة بأزرار ذهبي</div><div class="sizes"><span>المقاسات</span><bdi dir="ltr">M / L / XL / 2XL</bdi></div><div class="price">1500 جنيه</div><div class="hint">اسحبي الصورة تشوفي الألوان، وابعتيلنا اللون اللي عجبك</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%83%D9%88%D8%AF%20396">اطلبي دلوقتي</a></article><article class="card multi"><div class="car-wrap"><span class="badge">7 صور · اسحبي</span><div class="car" role="group" aria-label="ألوان 373"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 373 لون عنابي ورمادي" loading="lazy"><span class="chip">عنابي ورمادي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 373 لون بيج" loading="lazy"><span class="chip">بيج</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 373 لون بني" loading="lazy"><span class="chip">بني</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 373 لون بيج وأسود" loading="lazy"><span class="chip">بيج وأسود</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 373 لون بني ووردي" loading="lazy"><span class="chip">بني ووردي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 373 لون رمادي" loading="lazy"><span class="chip">رمادي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 373 لون عنابي" loading="lazy"><span class="chip">عنابي</span></div></div></div><div class="code"><span>كود</span><b dir="ltr">373</b></div><div class="title">طقم تريكو بطبعة</div><div class="sizes"><span>المقاسات</span><bdi dir="ltr">مقاس واحد</bdi></div><div class="price">1500 جنيه</div><div class="hint">اسحبي الصورة تشوفي الألوان، وابعتيلنا اللون اللي عجبك</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%83%D9%88%D8%AF%20373">اطلبي دلوقتي</a></article><article class="card multi"><div class="car-wrap"><span class="badge">6 صور · اسحبي</span><div class="car" role="group" aria-label="ألوان 385"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 385 لون بني" loading="lazy"><span class="chip">بني</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 385 لون عنابي" loading="lazy"><span class="chip">عنابي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 385 لون بيج" loading="lazy"><span class="chip">بيج</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 385 لون أسود" loading="lazy"><span class="chip">أسود</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 385 لون أبيض" loading="lazy"><span class="chip">أبيض</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 385 لون وردي" loading="lazy"><span class="chip">وردي</span></div></div></div><div class="code"><span>كود</span><b dir="ltr">385</b></div><div class="title">طقم تريكو وبري بأزرار</div><div class="sizes"><span>المقاسات</span><bdi dir="ltr">مقاس واحد</bdi></div><div class="price">1500 جنيه</div><div class="hint">اسحبي الصورة تشوفي الألوان، وابعتيلنا اللون اللي عجبك</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%83%D9%88%D8%AF%20385">اطلبي دلوقتي</a></article><article class="card multi"><div class="car-wrap"><span class="badge">5 صور · اسحبي</span><div class="car" role="group" aria-label="ألوان 381"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 381 لون أسود" loading="lazy"><span class="chip">أسود</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 381 لون عنابي" loading="lazy"><span class="chip">عنابي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 381 لون بيج" loading="lazy"><span class="chip">بيج</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 381 لون وردي" loading="lazy"><span class="chip">وردي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 381 لون كراميل" loading="lazy"><span class="chip">كراميل</span></div></div></div><div class="code"><span>كود</span><b dir="ltr">381</b></div><div class="title">طقم تريكو بطبعة حروف</div><div class="sizes"><span>المقاسات</span><bdi dir="ltr">مقاس واحد</bdi></div><div class="price">1500 جنيه</div><div class="hint">اسحبي الصورة تشوفي الألوان، وابعتيلنا اللون اللي عجبك</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%83%D9%88%D8%AF%20381">اطلبي دلوقتي</a></article><article class="card"><div class="car-wrap"><div class="car" role="group" aria-label="ألوان ترنج كاموفلاج رمادي"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ترنج كاموفلاج رمادي لون رمادي" loading="lazy"><span class="chip">رمادي</span></div></div></div><div class="title">ترنج كاموفلاج رمادي</div><div class="price">1500 جنيه</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D8%AA%D8%B1%D9%86%D8%AC%20%D9%83%D8%A7%D9%85%D9%88%D9%81%D9%84%D8%A7%D8%AC%20%D8%B1%D9%85%D8%A7%D8%AF%D9%8A">اطلبي دلوقتي</a></article></div>
+  <div class="grid"><article class="card multi"><div class="car-wrap"><span class="badge">3 صور</span><div class="car" role="group" aria-label="ألوان 195"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 195 لون بيج وأسود" loading="lazy"><span class="chip">بيج وأسود</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 195 لون رمادي وأسود" loading="lazy"><span class="chip">رمادي وأسود</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 195 لون بيج مع جيليه أسود" loading="lazy"><span class="chip">بيج مع جيليه أسود</span></div></div></div><div class="code"><span>كود</span><b dir="ltr">195</b></div><div class="title">ترنج ليوبارد بسوستة</div><div class="sizes"><span>المقاسات</span><bdi dir="ltr">M / L / XL / 2XL</bdi></div><div class="price">1500 جنيه</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%83%D9%88%D8%AF%20195">اطلبي دلوقتي</a></article><article class="card multi"><div class="car-wrap"><span class="badge">6 صور</span><div class="car" role="group" aria-label="ألوان 372"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 372 لون وردي" loading="lazy"><span class="chip">وردي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 372 لون بني" loading="lazy"><span class="chip">بني</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 372 لون بني" loading="lazy"><span class="chip">بني</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 372 لون بيج" loading="lazy"><span class="chip">بيج</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 372 لون رمادي" loading="lazy"><span class="chip">رمادي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 372 لون بني وبيج" loading="lazy"><span class="chip">بني وبيج</span></div></div></div><div class="code"><span>كود</span><b dir="ltr">372</b></div><div class="title">طقم بقلنسوة وسوستة</div><div class="sizes"><span>المقاسات</span><bdi dir="ltr">مقاس واحد</bdi></div><div class="price">1500 جنيه</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%83%D9%88%D8%AF%20372">اطلبي دلوقتي</a></article><article class="card multi"><div class="car-wrap"><span class="badge">5 صور</span><div class="car" role="group" aria-label="ألوان 360"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 360 لون بيج" loading="lazy"><span class="chip">بيج</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 360 لون عنابي" loading="lazy"><span class="chip">عنابي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 360 لون رمادي" loading="lazy"><span class="chip">رمادي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 360 لون أسود" loading="lazy"><span class="chip">أسود</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 360 لون وردي" loading="lazy"><span class="chip">وردي</span></div></div></div><div class="code"><span>كود</span><b dir="ltr">360</b></div><div class="title">كارديجان طويل مقلّم</div><div class="sizes"><span>المقاسات</span><bdi dir="ltr">مقاس واحد</bdi></div><div class="price">1500 جنيه</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%83%D9%88%D8%AF%20360">اطلبي دلوقتي</a></article><article class="card multi"><div class="car-wrap"><span class="badge">8 صور</span><div class="car" role="group" aria-label="ألوان 358"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 358 لون عنابي" loading="lazy"><span class="chip">عنابي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 358 لون سماوي" loading="lazy"><span class="chip">سماوي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 358 لون بيج" loading="lazy"><span class="chip">بيج</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 358 لون بيج" loading="lazy"><span class="chip">بيج</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 358 لون رمادي" loading="lazy"><span class="chip">رمادي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 358 لون أسود" loading="lazy"><span class="chip">أسود</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 358 لون وردي" loading="lazy"><span class="chip">وردي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 358 لون أبيض" loading="lazy"><span class="chip">أبيض</span></div></div></div><div class="code"><span>كود</span><b dir="ltr">358</b></div><div class="title">فستان هودي</div><div class="sizes"><span>المقاسات</span><bdi dir="ltr">مقاس واحد</bdi></div><div class="price">1500 جنيه</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%83%D9%88%D8%AF%20358">اطلبي دلوقتي</a></article><article class="card multi"><div class="car-wrap"><span class="badge">3 صور</span><div class="car" role="group" aria-label="ألوان 336"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 336 لون أسود" loading="lazy"><span class="chip">أسود</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 336 لون بني" loading="lazy"><span class="chip">بني</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 336 لون بيج" loading="lazy"><span class="chip">بيج</span></div></div></div><div class="code"><span>كود</span><b dir="ltr">336</b></div><div class="title">ترنج بقلنسوة وستراس</div><div class="sizes"><span>المقاسات</span><bdi dir="ltr">M-L  /  XL-2XL</bdi></div><div class="price">1500 جنيه</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%83%D9%88%D8%AF%20336">اطلبي دلوقتي</a></article><article class="card multi"><div class="car-wrap"><span class="badge">5 صور</span><div class="car" role="group" aria-label="ألوان 396"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 396 لون بني" loading="lazy"><span class="chip">بني</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 396 لون موكا" loading="lazy"><span class="chip">موكا</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 396 لون عنابي" loading="lazy"><span class="chip">عنابي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 396 لون أسود" loading="lazy"><span class="chip">أسود</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 396 لون رمادي" loading="lazy"><span class="chip">رمادي</span></div></div></div><div class="code"><span>كود</span><b dir="ltr">396</b></div><div class="title">ترنج قلنسوة بأزرار ذهبي</div><div class="sizes"><span>المقاسات</span><bdi dir="ltr">M / L / XL / 2XL</bdi></div><div class="price">1500 جنيه</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%83%D9%88%D8%AF%20396">اطلبي دلوقتي</a></article><article class="card multi"><div class="car-wrap"><span class="badge">7 صور</span><div class="car" role="group" aria-label="ألوان 373"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 373 لون عنابي ورمادي" loading="lazy"><span class="chip">عنابي ورمادي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 373 لون بيج" loading="lazy"><span class="chip">بيج</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 373 لون بني" loading="lazy"><span class="chip">بني</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 373 لون بيج وأسود" loading="lazy"><span class="chip">بيج وأسود</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 373 لون بني ووردي" loading="lazy"><span class="chip">بني ووردي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 373 لون رمادي" loading="lazy"><span class="chip">رمادي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 373 لون عنابي" loading="lazy"><span class="chip">عنابي</span></div></div></div><div class="code"><span>كود</span><b dir="ltr">373</b></div><div class="title">طقم تريكو بطبعة</div><div class="sizes"><span>المقاسات</span><bdi dir="ltr">مقاس واحد</bdi></div><div class="price">1500 جنيه</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%83%D9%88%D8%AF%20373">اطلبي دلوقتي</a></article><article class="card multi"><div class="car-wrap"><span class="badge">6 صور</span><div class="car" role="group" aria-label="ألوان 385"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 385 لون بني" loading="lazy"><span class="chip">بني</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 385 لون عنابي" loading="lazy"><span class="chip">عنابي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 385 لون بيج" loading="lazy"><span class="chip">بيج</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 385 لون أسود" loading="lazy"><span class="chip">أسود</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 385 لون أبيض" loading="lazy"><span class="chip">أبيض</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 385 لون وردي" loading="lazy"><span class="chip">وردي</span></div></div></div><div class="code"><span>كود</span><b dir="ltr">385</b></div><div class="title">طقم تريكو وبري بأزرار</div><div class="sizes"><span>المقاسات</span><bdi dir="ltr">مقاس واحد</bdi></div><div class="price">1500 جنيه</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%83%D9%88%D8%AF%20385">اطلبي دلوقتي</a></article><article class="card multi"><div class="car-wrap"><span class="badge">5 صور</span><div class="car" role="group" aria-label="ألوان 381"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 381 لون أسود" loading="lazy"><span class="chip">أسود</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 381 لون عنابي" loading="lazy"><span class="chip">عنابي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 381 لون بيج" loading="lazy"><span class="chip">بيج</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 381 لون وردي" loading="lazy"><span class="chip">وردي</span></div><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="منتج كود 381 لون كراميل" loading="lazy"><span class="chip">كراميل</span></div></div></div><div class="code"><span>كود</span><b dir="ltr">381</b></div><div class="title">طقم تريكو بطبعة حروف</div><div class="sizes"><span>المقاسات</span><bdi dir="ltr">مقاس واحد</bdi></div><div class="price">1500 جنيه</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%83%D9%88%D8%AF%20381">اطلبي دلوقتي</a></article><article class="card"><div class="car-wrap"><div class="car" role="group" aria-label="ألوان ترنج كاموفلاج رمادي"><div class="slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ترنج كاموفلاج رمادي لون رمادي" loading="lazy"><span class="chip">رمادي</span></div></div></div><div class="title">ترنج كاموفلاج رمادي</div><div class="price">1500 جنيه</div><a class="order" href="https://wa.me/201020761519?text=%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B7%D9%84%D8%A8%20%D8%AA%D8%B1%D9%86%D8%AC%20%D9%83%D8%A7%D9%85%D9%88%D9%81%D9%84%D8%A7%D8%AC%20%D8%B1%D9%85%D8%A7%D8%AF%D9%8A">اطلبي دلوقتي</a></article></div>
 </section>
 
 <section class="section soft" id="order">
@@ -349,8 +345,8 @@ body.pm-open{overflow:hidden}
           <label>كود المنتج (اختياري)<input id="productCode" maxlength="40"></label>
           <label class="wide">الوصف<input id="productDescription" maxlength="500"></label>
           <label class="wide">المقاسات (افصل بينها بفاصلة)<input id="productSizes" placeholder="M, L, XL, 2XL"></label>
-          <div class="wide"><div style="font-size:14px;color:#eaddea;margin-bottom:6px">صور المنتج — أول صورة هي الصورة الرئيسية، واكتبي اسم اللون تحت كل صورة</div><div class="img-mgr" id="imageManager"></div></div>
-          <label class="wide">إضافة صور جديدة (ممكن تختاري أكتر من صورة)<input id="productImages" type="file" accept="image/*" multiple></label>
+          <div class="wide"><div style="font-size:14px;color:#eaddea;margin-bottom:6px">صور المنتج — أول صورة هي الصورة الرئيسية. يمكنكِ استبدال أي صورة أو حذفها أو تغيير ترتيبها.</div><div class="img-mgr" id="imageManager"></div><button class="admin-btn secondary" type="button" id="addMoreProductImages">＋ إضافة صور للمنتج</button></div>
+          <label class="wide">اختيار صور (يمكن اختيار أكثر من صورة)<input id="productImages" type="file" accept="image/*" multiple></label>
         </div>
         <div class="admin-actions"><button class="admin-btn" type="submit" id="saveProductButton">حفظ المنتج</button><button class="admin-btn secondary" type="button" id="cancelProductForm">إلغاء</button></div>
       </form>
@@ -359,125 +355,17 @@ body.pm-open{overflow:hidden}
   </section>
 </div>
 
-<div class="pm" id="productModal" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج">
-  <div class="pm-sheet" id="pmSheet"><button type="button" class="pm-close" id="pmClose" aria-label="إغلاق">×</button><div id="pmBody" style="display:contents"></div></div>
+<div class="image-lightbox" id="imageLightbox" role="dialog" aria-modal="true" aria-label="عرض صور المنتج">
+  <button type="button" class="lightbox-close" id="closeImageLightbox" aria-label="إغلاق">×</button>
+  <div class="lightbox-shell">
+    <div class="lightbox-stage" id="lightboxStage">
+      <img id="lightboxImage" alt="صورة المنتج بحجم أكبر" draggable="false">
+      <div class="lightbox-tools"><button type="button" id="zoomOut" aria-label="تصغير">−</button><span id="zoomValue">100%</span><button type="button" id="zoomIn" aria-label="تكبير">＋</button><button type="button" id="zoomReset" aria-label="إعادة الحجم">↺</button><span>بالماوس أو بإصبعين للتكبير</span></div>
+    </div>
+    <aside class="lightbox-info" id="lightboxInfo"></aside>
+  </div>
 </div>
-<div class="image-lightbox" id="imageLightbox" role="dialog"
-     aria-modal="true" aria-label="عرض صورة المنتج">
-  <button type="button" id="closeImageLightbox" aria-label="إغلاق">×</button>
-  <img id="lightboxImage" alt="صورة المنتج بحجم أكبر">
-</div>
 
-<script>
-/* نافذة تفاصيل المنتج: اضغطي على أي منتج، اختاري اللون، وابعتي الطلب على واتساب */
-(function(){
-  'use strict';
-  const WA='201020761519';
-  const modal=document.getElementById('productModal');
-  const body=document.getElementById('pmBody');
-  const t=el=>((el&&el.textContent)||'').replace(/\s+/g,' ').trim();
-  const isReal=src=>src&&!/^data:image\/gif/i.test(src);
-  let cur=null;
-
-  function readCard(card){
-    const items=[...card.querySelectorAll('.slide')].map(s=>{
-      const im=s.querySelector('img');
-      return {src:im?(im.currentSrc||im.src):'',color:t(s.querySelector('.chip'))};
-    }).filter(i=>isReal(i.src));
-    let code=t(card.querySelector('.code b'));
-    if(!code) code=t(card.querySelector('.code')).replace(/^كود\s*/,'');
-    const sizesEl=card.querySelector('.sizes');
-    const sizes=t(sizesEl).replace(/^المقاسات\s*/,'').split('/').map(x=>x.trim()).filter(Boolean);
-    return {items,code,title:t(card.querySelector('.title')),price:t(card.querySelector('.price')),sizes,
-            hint:t(card.querySelector('.hint')),startIndex:0};
-  }
-  function waLink(){
-    const p=cur.data,it=p.items[cur.idx]||{};
-    let msg=p.code?('عايزة أطلب كود '+p.code+(p.title?' ('+p.title+')':'')):('عايزة أطلب '+p.title);
-    if(it.color) msg+=' - اللون: '+it.color;
-    if(cur.size) msg+=' - المقاس: '+cur.size;
-    return 'https://wa.me/'+WA+'?text='+encodeURIComponent(msg);
-  }
-  function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
-
-  function render(){
-    const p=cur.data,it=p.items[cur.idx]||{};
-    body.replaceChildren();
-    const gal=el('div','pm-gallery');
-    const main=el('div','pm-main');
-    const big=document.createElement('img');big.src=it.src||'';big.alt=(p.title||'')+(it.color?' - '+it.color:'');big.id='pmBig';
-    big.onerror=()=>{big.alt='تعذر تحميل الصورة';};
-    main.appendChild(big);main.appendChild(el('span','pm-hint','اضغطي للتكبير'));
-    gal.appendChild(main);
-    if(p.items.length>1){
-      const th=el('div','pm-thumbs');
-      p.items.forEach((x,i)=>{
-        const b=el('button','pm-thumb'+(i===cur.idx?' on':''));b.type='button';
-        const im=document.createElement('img');im.src=x.src;im.alt='';im.loading='lazy';
-        b.appendChild(im);b.appendChild(el('span','',x.color||('صورة '+(i+1))));
-        b.addEventListener('click',()=>{cur.idx=i;render();});
-        th.appendChild(b);
-      });
-      gal.appendChild(th);
-    }
-    const info=el('div','pm-info');
-    info.appendChild(el('div','pm-title',p.title));
-    if(p.code){const c=el('div','pm-code','كود');c.appendChild(el('b','',p.code));info.appendChild(c);}
-    info.appendChild(el('div','pm-price',p.price));
-    if(it.color){const l=el('div','pm-label','اللون: ');l.appendChild(el('b','',it.color));info.appendChild(l);}
-    if(p.hint) info.appendChild(el('p','pm-note',p.hint));
-    if(p.sizes.length){
-      info.appendChild(el('div','pm-label','المقاس (اختياري)'));
-      const sz=el('div','pm-sizes');
-      p.sizes.forEach(s=>{
-        const b=el('button','pm-size'+(cur.size===s?' on':''),s);b.type='button';
-        b.addEventListener('click',()=>{cur.size=(cur.size===s?'':s);render();});
-        sz.appendChild(b);
-      });
-      info.appendChild(sz);
-    }
-    const a=el('a','pm-order','اطلبي على واتساب'+(it.color?' · '+it.color:''));
-    a.href=waLink();a.target='_blank';a.rel='noopener';
-    info.appendChild(a);
-    body.append(gal,info);
-  }
-  function open(card){
-    const data=readCard(card);
-    if(!data.items.length) return;
-    const clicked=card.__clickedIndex||0;
-    cur={data,idx:Math.min(clicked,data.items.length-1),size:''};
-    render();modal.classList.add('open');document.body.classList.add('pm-open');
-    document.getElementById('pmSheet').scrollTop=0;
-  }
-  function close(){modal.classList.remove('open');document.body.classList.remove('pm-open');cur=null;}
-
-  document.addEventListener('click',function(e){
-    if(e.target.closest('#productModal')){
-      if(e.target.id==='pmBig'){
-        const box=document.getElementById('imageLightbox'),bigImage=document.getElementById('lightboxImage');
-        if(box&&bigImage){bigImage.src=e.target.src;box.classList.add('open');}
-      }
-      if(e.target===modal||e.target.closest('#pmClose')) close();
-      return;
-    }
-    if(e.target.closest('#imageLightbox')) return;
-    const card=e.target.closest('.card');
-    if(!card||e.target.closest('a')) return;
-    if(!card.closest('#esdal,#pajamas,#outer')) return;
-    e.stopImmediatePropagation();
-    const slide=e.target.closest('.slide');
-    if(slide){card.__clickedIndex=[...card.querySelectorAll('.slide')].filter(s=>{const im=s.querySelector('img');return im&&isReal(im.currentSrc||im.src);}).indexOf(slide);if(card.__clickedIndex<0)card.__clickedIndex=0;}else card.__clickedIndex=0;
-    open(card);
-  });
-  modal.addEventListener('click',e=>{if(e.target===modal)close();});
-  document.addEventListener('keydown',e=>{
-    if(e.key!=='Escape'||!modal.classList.contains('open')) return;
-    const lb=document.getElementById('imageLightbox');
-    if(lb&&lb.classList.contains('open')) return;
-    close();
-  });
-})();
-</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
@@ -541,16 +429,27 @@ body.pm-open{overflow:hidden}
       img.onerror=()=>{const b=document.createElement('div');b.className='broken';b.textContent='تعذر تحميل الصورة';img.replaceWith(b);};
       slide.appendChild(img);
       if(p.colors?.[i]){const chip=document.createElement('span');chip.className='chip';chip.textContent=p.colors[i];slide.appendChild(chip);}
+      slide.dataset.availability=(Array.isArray(p.color_availability)?p.color_availability[i]:null)||'available';
       car.appendChild(slide);
     });
     if(!images.length){const slide=document.createElement('div');slide.className='slide';slide.style.cssText='aspect-ratio:3/4;background:#2c1c3b;border-radius:14px;display:grid;place-items:center;color:#d9c7e3';slide.textContent='لا توجد صورة';car.appendChild(slide);}
     wrap.appendChild(car);
-    if(images.length>1){const badge=document.createElement('span');badge.className='badge';badge.textContent=images.length+' صور · اسحبي';wrap.appendChild(badge);}
+    if(images.length>1){
+      const nav=document.createElement('div');nav.className='gallery-nav';
+      const prev=document.createElement('button');prev.type='button';prev.textContent='›';prev.setAttribute('aria-label','الصورة السابقة');
+      const next=document.createElement('button');next.type='button';next.textContent='‹';next.setAttribute('aria-label','الصورة التالية');
+      const count=document.createElement('span');count.className='gallery-count';count.textContent='1 / '+images.length;
+      const updateGallery=()=>{const distance=Math.abs(car.scrollLeft);const index=Math.round(distance/(car.clientWidth*.88));count.textContent=(Math.min(images.length-1,Math.max(0,index))+1)+' / '+images.length;prev.disabled=distance<=3;next.disabled=distance+car.clientWidth>=car.scrollWidth-3;};
+      prev.addEventListener('click',()=>car.scrollBy({left:car.scrollLeft<0?car.clientWidth*.88:-car.clientWidth*.88,behavior:'smooth'}));
+      next.addEventListener('click',()=>car.scrollBy({left:car.scrollLeft<0?-car.clientWidth*.88:car.clientWidth*.88,behavior:'smooth'}));
+      car.addEventListener('scroll',updateGallery,{passive:true});
+      nav.append(prev,next);wrap.append(nav,count);requestAnimationFrame(updateGallery);
+    }
     article.appendChild(wrap);
     if(p.product_code){const code=document.createElement('div');code.className='code';code.textContent='كود '+p.product_code;article.appendChild(code);}
     const title=document.createElement('div');title.className='title';title.textContent=p.name||'';article.appendChild(title);
     if(p.sizes?.length){const sizes=document.createElement('div');sizes.className='sizes';sizes.textContent='المقاسات '+p.sizes.join(' / ');article.appendChild(sizes);}
-    if(p.description){const hint=document.createElement('div');hint.className='hint';hint.textContent=p.description;article.appendChild(hint);}
+    if(p.description && !/(?:اسحب(?:ي)?\s+الصورة|شوف(?:ي)?\s+الصورة|اختار(?:ي)?\s+من\s+عندنا)/i.test(p.description)){const hint=document.createElement('div');hint.className='hint';hint.textContent=p.description;article.appendChild(hint);}
     const price=document.createElement('div');price.className='price';price.textContent=Number(p.price_egp||0).toLocaleString('en-US')+' جنيه';article.appendChild(price);
     const a=document.createElement('a');a.className='order';a.href=orderUrl(p);a.target='_blank';a.rel='noopener';a.textContent='اطلبي دلوقتي';article.appendChild(a);
     return article;
@@ -651,6 +550,9 @@ body.pm-open{overflow:hidden}
       if(it.file){const t=document.createElement('span');t.className='tag new';t.textContent='جديدة';c.appendChild(t);}
       const col=document.createElement('input');col.placeholder='اللون (مثال: بيج)';col.value=it.color||'';col.maxLength=40;
       col.addEventListener('input',()=>{it.color=col.value;});c.appendChild(col);
+      const stock=document.createElement('select');
+      stock.innerHTML='<option value="available">اللون متوفر</option><option value="unavailable">اللون غير متوفر</option>';
+      stock.value=it.availability||'available';stock.addEventListener('change',()=>{it.availability=stock.value;});c.appendChild(stock);
       const btns=document.createElement('div');btns.className='img-btns';
       const mk=(label,cls,fn,dis)=>{const bt=document.createElement('button');bt.type='button';bt.textContent=label;if(cls)bt.className=cls;bt.disabled=!!dis;bt.addEventListener('click',fn);btns.appendChild(bt);};
       mk('▶ تقديم','',()=>{[formItems[i-1],formItems[i]]=[formItems[i],formItems[i-1]];renderImageManager();},i===0);
@@ -674,17 +576,19 @@ body.pm-open{overflow:hidden}
     $('productCode').value=product?.product_code||'';$('productDescription').value=product?.description||'';
     $('productSizes').value=(product?.sizes||[]).join(', ');
     const colors=Array.isArray(product?.colors)?product.colors:[];
-    formItems=normalizeImageUrls(product?.image_urls).map((url,i)=>({url,file:null,preview:null,color:colors[i]||''}));
+    const availability=Array.isArray(product?.color_availability)?product.color_availability:[];
+    formItems=normalizeImageUrls(product?.image_urls).map((url,i)=>({url,file:null,preview:null,color:colors[i]||'',availability:availability[i]||'available'}));
     removedUrls=[];renderImageManager();
     $('productImages').value='';$('productForm').scrollIntoView({behavior:'smooth',block:'start'});
   }
   $('productImages').addEventListener('change',()=>{
     Array.from($('productImages').files||[]).forEach(f=>{
       if(!f.type.startsWith('image/')){alert('الملف ليس صورة: '+f.name);return;}
-      formItems.push({url:null,file:f,preview:URL.createObjectURL(f),color:''});
+      formItems.push({url:null,file:f,preview:URL.createObjectURL(f),color:'',availability:'available'});
     });
     $('productImages').value='';renderImageManager();
   });
+  $('addMoreProductImages').addEventListener('click',()=>$('productImages').click());
   $('newProductButton').addEventListener('click',()=>openProductForm(null));
   $('cancelProductForm').addEventListener('click',()=>{const id=editingProduct?.id;$('productForm').hidden=true;editingProduct=null;formItems=[];removedUrls=[];
     const row=id?Array.from($('adminProductList').children).find(r=>r.dataset.id===String(id)):null;if(row)row.scrollIntoView({block:'center'});});
@@ -723,7 +627,7 @@ body.pm-open{overflow:hidden}
       const id=$('productId').value||crypto.randomUUID();
       await uploadPending(id);
       const kept=formItems.filter(it=>it.url);
-      const payload={id,name:$('productName').value.trim(),category:$('productCategory').value,description:$('productDescription').value.trim(),product_code:$('productCode').value.trim()||null,price_egp:Number($('productPrice').value),sizes:splitList($('productSizes').value),colors:kept.map(it=>(it.color||'').trim()),image_urls:kept.map(it=>it.url),is_active:editingProduct?.is_active??true,sort_order:editingProduct?.sort_order??(currentProducts.length+1)};
+      const payload={id,name:$('productName').value.trim(),category:$('productCategory').value,description:$('productDescription').value.trim(),product_code:$('productCode').value.trim()||null,price_egp:Number($('productPrice').value),sizes:splitList($('productSizes').value),colors:kept.map(it=>(it.color||'').trim()),color_availability:kept.map(it=>it.availability||'available'),image_urls:kept.map(it=>it.url),is_active:editingProduct?.is_active??true,sort_order:editingProduct?.sort_order??(currentProducts.length+1)};
       const {error}=await db.from('products').upsert(payload);if(error)throw error;
       // مسح الصور المحذوفة من Storage بعد نجاح الحفظ (لو فشل المسح مش مشكلة)
       const paths=removedUrls.map(storagePathFromUrl).filter(Boolean);
@@ -769,7 +673,7 @@ body.pm-open{overflow:hidden}
           if(uploadError)throw uploadError;
           const {data}=db.storage.from(BUCKET).getPublicUrl(path);urls.push(data.publicUrl);
         }
-        records.push({id,name:item.name,category:item.category,description:item.description,product_code:item.product_code,price_egp:item.price_egp,image_urls:urls,sizes:item.sizes,colors:item.colors,is_active:true,sort_order:sort++});
+        records.push({id,name:item.name,category:item.category,description:item.description,product_code:item.product_code,price_egp:item.price_egp,image_urls:urls,sizes:item.sizes,colors:item.colors,color_availability:item.colors.map(()=> 'available'),is_active:true,sort_order:sort++});
       }
       setStatus('تم رفع الصور. جارٍ تسجيل المنتجات في قاعدة البيانات...');
       const {error}=await db.from('products').insert(records);if(error)throw error;
@@ -795,32 +699,103 @@ body.pm-open{overflow:hidden}
 </script>
 
 <script>
-(function () {
-  const box = document.getElementById('imageLightbox');
-  const bigImage = document.getElementById('lightboxImage');
-  const closeButton = document.getElementById('closeImageLightbox');
-
-  function closeViewer() {
-    box.classList.remove('open');
-    bigImage.removeAttribute('src');
-    document.body.style.overflow = '';
+(function(){
+  const box=document.getElementById('imageLightbox'),bigImage=document.getElementById('lightboxImage');
+  const stage=document.getElementById('lightboxStage'),info=document.getElementById('lightboxInfo');
+  const closeButton=document.getElementById('closeImageLightbox');
+  const zoomValue=document.getElementById('zoomValue');
+  let gallery=[],index=0,scale=1,panX=0,panY=0,drag=null;
+  const activePointers=new Map();let pinchStartDistance=0,pinchStartScale=1;
+  function applyZoom(){bigImage.style.transform=`translate(${panX}px,${panY}px) scale(${scale})`;bigImage.classList.toggle('zoomed',scale>1);zoomValue.textContent=Math.round(scale*100)+'%';}
+  function resetZoom(){scale=1;panX=0;panY=0;applyZoom();}
+  function setZoom(value){scale=Math.max(1,Math.min(5,value));if(scale===1){panX=0;panY=0;}applyZoom();}
+  function renderInfo(){
+    const card=gallery.card;const title=card.querySelector('.title')?.textContent||'تفاصيل المنتج';
+    const code=card.querySelector('.code')?.textContent?.replace(/^\s*كود\s*/,'').trim()||'';
+    const price=card.querySelector('.price')?.textContent||'';
+    const rawDescription=card.querySelector('.hint')?.textContent||'';const description=/(?:اسحب(?:ي)?\s+الصورة|شوف(?:ي)?\s+الصورة|اختار(?:ي)?\s+من\s+عندنا)/i.test(rawDescription)?'':rawDescription;const sizes=card.querySelector('.sizes')?.textContent||'';
+    const color=gallery.colors[index]||'';const availability=gallery.availability[index]||'available';const isAvailable=availability!=='unavailable';
+    info.replaceChildren();
+    const h=document.createElement('h3');h.textContent=title;info.appendChild(h);
+    if(code){const c=document.createElement('div');c.className='lb-code';c.textContent='كود '+code;info.appendChild(c);}
+    if(description){const d=document.createElement('p');d.className='lb-description';d.textContent=description;info.appendChild(d);}
+    if(sizes){const z=document.createElement('p');z.className='lb-sizes';z.textContent=sizes;info.appendChild(z);}
+    if(color){const co=document.createElement('p');co.className='lb-color';co.textContent='اللون المختار: '+color;info.appendChild(co);}
+    const stock=document.createElement('div');stock.className='stock-line '+(isAvailable?'available':'unavailable');stock.textContent=isAvailable?'● اللون متوفر':'● اللون غير متوفر حالياً';info.appendChild(stock);
+    const allColors=document.createElement('div');allColors.className='lb-color-options';
+    gallery.colors.forEach((name,i)=>{
+      if(!name)return;
+      const ok=(gallery.availability[i]||'available')!=='unavailable';
+      const option=document.createElement('button');option.type='button';option.className=(ok?'':'unavailable ')+(i===index?'selected':'');
+      option.textContent=name+' · '+(ok?'متوفر':'غير متوفر');
+      option.addEventListener('click',()=>{index=i;showImage();});
+      allColors.appendChild(option);
+    });
+    if(allColors.childElementCount)info.appendChild(allColors);
+    const pr=document.createElement('div');pr.className='lb-price';pr.textContent=price;info.appendChild(pr);
+    const a=document.createElement('a');a.className='lightbox-order';
+    const message='عايزة أطلب '+(code?'كود '+code:title)+(color?' - اللون '+color:'');
+    a.href='https://wa.me/201020761519?text='+encodeURIComponent(message);a.target='_blank';a.rel='noopener';
+    a.textContent=isAvailable?'اطلبي هذا اللون على واتساب':'هذا اللون غير متوفر';
+    if(!isAvailable){a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.style.opacity='.55';a.style.pointerEvents='none';}
+    info.appendChild(a);
   }
-
-  document.addEventListener('click', function (event) {
-    const image = event.target.closest('.slide img');
-    if (!image) return;
-    bigImage.src = image.currentSrc || image.src;
-    box.classList.add('open');
-    document.body.style.overflow = 'hidden';
+  function showImage(){bigImage.src=gallery.urls[index];bigImage.alt=gallery.title+' - صورة '+(index+1);resetZoom();
+    renderInfo();}
+  function openViewer(img){
+    const card=img.closest('.card');if(!card)return;
+    const code=card.querySelector('.code')?.textContent?.replace(/^\s*كود\s*/,'').trim()||'';
+    const relatedCards=code
+      ? Array.from(document.querySelectorAll('.card')).filter(c=>(c.querySelector('.code')?.textContent?.replace(/^\s*كود\s*/,'').trim()||'')===code)
+      : [card];
+    const urls=[],colors=[],availability=[];
+    relatedCards.forEach(groupCard=>{
+      Array.from(groupCard.querySelectorAll('.slide')).forEach(slide=>{
+        const image=slide.querySelector('img');if(!image)return;
+        const url=image.currentSrc||image.src;if(!url||urls.includes(url))return;
+        urls.push(url);
+        colors.push(slide.querySelector('.chip')?.textContent||'');
+        availability.push(slide.dataset.availability||'available');
+      });
+    });
+    const clicked=img.currentSrc||img.src;index=Math.max(0,urls.indexOf(clicked));
+    gallery={urls,card,title:card.querySelector('.title')?.textContent||'المنتج',colors,availability};
+    if(!gallery.urls.length)return;
+    box.classList.add('open');document.body.style.overflow='hidden';showImage();
+  }
+  function closeViewer(){box.classList.remove('open');bigImage.removeAttribute('src');document.body.style.overflow='';resetZoom();}
+  document.addEventListener('click',e=>{const img=e.target.closest('.slide img');if(img)openViewer(img);});
+  closeButton.addEventListener('click',closeViewer);
+  box.addEventListener('click',e=>{if(e.target===box)closeViewer();});
+  document.addEventListener('keydown',e=>{if(!box.classList.contains('open'))return;if(e.key==='Escape')closeViewer();if(e.key==='+'||e.key==='=')setZoom(scale+.25);if(e.key==='-')setZoom(scale-.25);});
+  stage.addEventListener('wheel',e=>{if(!box.classList.contains('open'))return;e.preventDefault();setZoom(scale+(e.deltaY<0?.2:-.2));},{passive:false});
+  document.getElementById('zoomIn').addEventListener('click',()=>setZoom(scale+.25));
+  document.getElementById('zoomOut').addEventListener('click',()=>setZoom(scale-.25));
+  document.getElementById('zoomReset').addEventListener('click',resetZoom);
+  // يدعم التكبير بإصبعين على أندرويد، مع إبقاء عجلة الماوس للديسكتوب.
+  function pointerDistance(){const pts=Array.from(activePointers.values());return pts.length<2?0:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);}
+  stage.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch')return;
+    activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    try{stage.setPointerCapture(e.pointerId);}catch(_){}
+    if(activePointers.size===2){pinchStartDistance=pointerDistance();pinchStartScale=scale;drag=null;}
+    else if(activePointers.size===1&&scale>1){drag={x:e.clientX-panX,y:e.clientY-panY};}
   });
-
-  closeButton.addEventListener('click', closeViewer);
-  box.addEventListener('click', function (event) {
-    if (event.target === box) closeViewer();
+  stage.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch'||!activePointers.has(e.pointerId))return;
+    activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(activePointers.size>=2){const distance=pointerDistance();if(pinchStartDistance>0)setZoom(pinchStartScale*(distance/pinchStartDistance));}
+    else if(drag&&scale>1){panX=e.clientX-drag.x;panY=e.clientY-drag.y;applyZoom();}
   });
-  document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && box.classList.contains('open')) closeViewer();
-  });
+  function endPointer(e){if(e.pointerType==='touch')return;activePointers.delete(e.pointerId);drag=null;if(activePointers.size===1&&scale>1){const pt=Array.from(activePointers.values())[0];drag={x:pt.x-panX,y:pt.y-panY};}if(activePointers.size<2){pinchStartDistance=0;pinchStartScale=scale;}}
+  stage.addEventListener('pointerup',endPointer);stage.addEventListener('pointercancel',endPointer);stage.addEventListener('lostpointercapture',endPointer);
+  // Android/iPhone: native two-finger pinch zoom and one-finger pan after zoom.
+  let touchStartDistance=0,touchStartScale=1,touchPanStart=null;
+  function touchDistance(touches){const dx=touches[0].clientX-touches[1].clientX,dy=touches[0].clientY-touches[1].clientY;return Math.hypot(dx,dy);}
+  stage.addEventListener('touchstart',e=>{if(!box.classList.contains('open'))return;e.preventDefault();if(e.touches.length===2){touchStartDistance=touchDistance(e.touches);touchStartScale=scale;touchPanStart=null;}else if(e.touches.length===1&&scale>1){touchPanStart={x:e.touches[0].clientX-panX,y:e.touches[0].clientY-panY};}},{passive:false});
+  stage.addEventListener('touchmove',e=>{if(!box.classList.contains('open'))return;e.preventDefault();if(e.touches.length===2){const distance=touchDistance(e.touches);if(touchStartDistance>0)setZoom(touchStartScale*(distance/touchStartDistance));}else if(e.touches.length===1&&touchPanStart&&scale>1){panX=e.touches[0].clientX-touchPanStart.x;panY=e.touches[0].clientY-touchPanStart.y;applyZoom();}},{passive:false});
+  function endTouch(e){if(e.touches.length<2){touchStartDistance=0;touchStartScale=scale;}if(e.touches.length===1&&scale>1){touchPanStart={x:e.touches[0].clientX-panX,y:e.touches[0].clientY-panY};}else touchPanStart=null;}
+  stage.addEventListener('touchend',endTouch,{passive:true});stage.addEventListener('touchcancel',endTouch,{passive:true});
 })();
 </script>
 
