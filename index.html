@@ -251,10 +251,10 @@ body.admin-open{overflow:hidden}
     <h2>تسوّقي حسب القسم</h2>
     <p>كل اللي محتاجاه في مكان واحد</p>
   </div>
-  <div class="cats">
-    <a class="cat" href="#esdal"><b>إسدالات</b><span>8 قطع</span></a>
-    <a class="cat" href="#pajamas"><b>بيجامات بيتي</b><span>5 موديلات</span></a>
-    <a class="cat" href="#outer"><b>ملابس خارجي</b><span>10 موديلات</span></a>
+  <div class="cats" id="publicCategories">
+    <a class="cat" href="#esdal"><b>إسدالات</b><span>منتجات متنوعة</span></a>
+    <a class="cat" href="#pajamas"><b>بيجامات بيتي</b><span>منتجات متنوعة</span></a>
+    <a class="cat" href="#outer"><b>ملابس خارجي</b><span>منتجات متنوعة</span></a>
   </div>
 </section>
 
@@ -330,17 +330,26 @@ body.admin-open{overflow:hidden}
       <p id="adminWelcome">أنت داخل لوحة الإدارة.</p>
       <div class="admin-status" id="adminStatus">جارٍ الاتصال...</div>
       <div class="admin-actions">
+        <button class="admin-btn secondary" id="manageCategoriesButton" type="button">إدارة الأقسام</button>
         <button class="admin-btn" id="importLegacyProducts">استيراد المنتجات الحالية إلى قاعدة البيانات</button>
         <button class="admin-btn secondary" id="newProductButton">إضافة منتج جديد</button>
         <button class="admin-btn secondary" id="adminRefresh">تحديث القائمة</button>
         <button class="admin-btn danger" id="adminLogout">تسجيل الخروج</button>
+      </div>
+      <div id="categoryManager" hidden>
+        <h3>إدارة الأقسام الرئيسية</h3>
+        <div class="admin-form">
+          <label class="wide">اسم القسم الجديد<input id="newCategoryName" maxlength="80" placeholder="مثال: ملابس أطفال"></label>
+        </div>
+        <div class="admin-actions"><button class="admin-btn" id="addCategoryButton" type="button">إضافة القسم</button><button class="admin-btn secondary" id="closeCategoryManager" type="button">إغلاق</button></div>
+        <div class="admin-list" id="adminCategoryList"></div>
       </div>
       <form id="productForm" hidden>
         <h3 id="productFormHeading">إضافة منتج</h3>
         <input type="hidden" id="productId">
         <div class="admin-form">
           <label>اسم المنتج<input id="productName" required maxlength="140"></label>
-          <label>القسم<select id="productCategory"><option value="esdal">إسدالات</option><option value="pajamas">بيجامات بيتي</option><option value="outer">ملابس خارجي</option></select></label>
+          <label>القسم<select id="productCategory" required></select></label>
           <label>السعر بالجنيه<input id="productPrice" type="number" min="0" step="1" value="1500" required></label>
           <label>كود المنتج (اختياري)<input id="productCode" maxlength="40"></label>
           <label class="wide">الوصف<input id="productDescription" maxlength="500"></label>
@@ -380,6 +389,7 @@ body.admin-open{overflow:hidden}
   const statusBox = $('adminStatus');
   let db = null;
   let currentProducts = [];
+  let currentCategories = [];
   let editingProduct = null;
 
   function setStatus(message){ if(statusBox) statusBox.textContent = message; }
@@ -454,22 +464,48 @@ body.admin-open{overflow:hidden}
     const a=document.createElement('a');a.className='order';a.href=orderUrl(p);a.target='_blank';a.rel='noopener';a.textContent='اطلبي دلوقتي';article.appendChild(a);
     return article;
   }
+  function renderCategorySelect(selected){
+    const select=$('productCategory'); if(!select)return;
+    select.replaceChildren();
+    currentCategories.filter(c=>c.is_active!==false).forEach(c=>{
+      const option=document.createElement('option');option.value=c.slug;option.textContent=c.name;select.appendChild(option);
+    });
+    if(selected && currentCategories.some(c=>c.slug===selected))select.value=selected;
+  }
   function renderPublicProducts(rows){
-    const byCategory={esdal:[],pajamas:[],outer:[]};
-    rows.forEach(p=>{ if(byCategory[p.category]) byCategory[p.category].push(p); });
-    Object.keys(byCategory).forEach(category=>{
-      const section=document.getElementById(category); const grid=section?.querySelector('.grid');
-      if(!grid) return;
-      grid.replaceChildren(...byCategory[category].map(createProductCard));
+    const host=$('publicCategories');
+    const counts={};rows.forEach(p=>{counts[p.category]=(counts[p.category]||0)+1;});
+    if(host){host.replaceChildren();currentCategories.filter(c=>c.is_active!==false).forEach(c=>{
+      const a=document.createElement('a');a.className='cat';a.href='#'+c.slug;
+      const b=document.createElement('b');b.textContent=c.name;
+      const span=document.createElement('span');span.textContent=(counts[c.slug]||0)+' منتج';
+      a.append(b,span);host.appendChild(a);
+    });}
+    // Keep the embedded catalog intact if the database has not been migrated yet.
+    if(!rows.length)return;
+    ['esdal','pajamas','outer'].forEach(id=>document.getElementById(id)?.remove());
+    const orderSection=$('order');
+    currentCategories.filter(c=>c.is_active!==false).forEach((category,index)=>{
+      const section=document.createElement('section');section.className='section product-category-section'+(index%2?' soft':'');section.id=category.slug;
+      const head=document.createElement('div');head.className='sec-head';
+      const h=document.createElement('h2');h.textContent=category.name;
+      const desc=document.createElement('p');desc.textContent='اختاري المنتج المناسب وابعتيلنا على واتساب';
+      head.append(h,desc);
+      const grid=document.createElement('div');grid.className='grid';
+      rows.filter(p=>p.category===category.slug).forEach(p=>grid.appendChild(createProductCard(p)));
+      section.append(head,grid);orderSection?.before(section);
     });
   }
   async function loadPublicProducts(){
     if(!db) return;
     try{
-      const {data,error}=await db.from('products').select('*').eq('is_active',true).order('sort_order',{ascending:true});
-      if(error) throw error;
-      // Keep the embedded original catalog as a fallback until the first migration is completed.
-      if(Array.isArray(data) && data.length) renderPublicProducts(data);
+      const [cats,products]=await Promise.all([
+        db.from('categories').select('*').eq('is_active',true).order('sort_order',{ascending:true}),
+        db.from('products').select('*').eq('is_active',true).order('sort_order',{ascending:true})
+      ]);
+      if(cats.error)throw cats.error;if(products.error)throw products.error;
+      currentCategories=cats.data||[];
+      if(currentCategories.length)renderPublicProducts(products.data||[]);
     }catch(err){ console.warn('Supabase catalog unavailable; showing embedded catalog.',err); }
   }
 
@@ -504,13 +540,55 @@ body.admin-open{overflow:hidden}
   });
   $('adminLogout').addEventListener('click',async()=>{await db.auth.signOut();showAuthArea();$('adminPassword').value='';setStatus('تم تسجيل الخروج.');});
 
+  function makeCategorySlug(name){
+    const base='cat_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+    return base;
+  }
+  function renderAdminCategories(){
+    const list=$('adminCategoryList');if(!list)return;list.replaceChildren();
+    currentCategories.forEach(category=>{
+      const row=document.createElement('div');row.className='admin-row';
+      const info=document.createElement('div');const title=document.createElement('strong');title.textContent=category.name;
+      const sub=document.createElement('small');sub.textContent=(currentProducts.filter(p=>p.category===category.slug).length)+' منتج';info.append(title,sub);
+      const actions=document.createElement('div');actions.className='admin-row-actions';
+      const edit=document.createElement('button');edit.className='admin-btn secondary';edit.textContent='تعديل الاسم';edit.addEventListener('click',async()=>{
+        const name=prompt('اكتب اسم القسم الجديد:',category.name);if(name===null)return;if(!name.trim()){alert('اكتب اسمًا للقسم.');return;}
+        const {error}=await db.from('categories').update({name:name.trim()}).eq('slug',category.slug);if(error){alert(friendlyError(error));return;}
+        await refreshAdmin();await loadPublicProducts();$('categoryManager').hidden=false;
+      });
+      const del=document.createElement('button');del.className='admin-btn danger';del.textContent='حذف';del.addEventListener('click',async()=>{
+        const used=currentProducts.some(p=>p.category===category.slug);
+        if(used){alert('لا يمكن حذف القسم لأنه يحتوي على منتجات. انقل المنتجات إلى قسم آخر أولًا.');return;}
+        if(!confirm('حذف قسم '+category.name+'؟'))return;
+        const {error}=await db.from('categories').delete().eq('slug',category.slug);if(error){alert(friendlyError(error));return;}
+        await refreshAdmin();await loadPublicProducts();$('categoryManager').hidden=false;
+      });
+      actions.append(edit,del);row.append(info,actions);list.appendChild(row);
+    });
+  }
+  $('manageCategoriesButton').addEventListener('click',()=>{$('categoryManager').hidden=!$('categoryManager').hidden;renderAdminCategories();});
+  $('closeCategoryManager').addEventListener('click',()=>$('categoryManager').hidden=true);
+  $('addCategoryButton').addEventListener('click',async()=>{
+    const name=$('newCategoryName').value.trim();if(!name){alert('اكتب اسم القسم الأول.');return;}
+    const slug=makeCategorySlug(name);
+    const {error}=await db.from('categories').insert({slug,name,sort_order:currentCategories.length+1,is_active:true});
+    if(error){alert('لم يتم إضافة القسم: '+friendlyError(error));return;}
+    $('newCategoryName').value='';await refreshAdmin();await loadPublicProducts();$('categoryManager').hidden=false;
+  });
+
   async function refreshAdmin(focusId){
     const prevScroll=overlay.scrollTop;
     if(!db){setStatus('أضف مفتاح Supabase العام أولًا لتفعيل لوحة الإدارة.');return;}
-    setStatus('جارٍ تحميل المنتجات...');
-    const {data,error}=await db.from('products').select('*').order('sort_order',{ascending:true});
-    if(error){setStatus('تعذر تحميل المنتجات: '+error.message);return;}
-    currentProducts=data||[];
+    setStatus('جارٍ تحميل المنتجات والأقسام...');
+    const [categoryResult,productResult]=await Promise.all([
+      db.from('categories').select('*').order('sort_order',{ascending:true}),
+      db.from('products').select('*').order('sort_order',{ascending:true})
+    ]);
+    if(categoryResult.error){setStatus('تعذر تحميل الأقسام: '+categoryResult.error.message+'\nتأكد من تنفيذ كود إعداد الأقسام في Supabase.');return;}
+    if(productResult.error){setStatus('تعذر تحميل المنتجات: '+productResult.error.message);return;}
+    currentCategories=categoryResult.data||[];currentProducts=productResult.data||[];
+    renderCategorySelect(editingProduct?.category||$('productCategory').value);
+    renderAdminCategories();
     const list=$('adminProductList');list.replaceChildren();
     currentProducts.forEach(p=>{
       const row=document.createElement('div');row.className='admin-row';row.dataset.id=p.id;
@@ -572,7 +650,7 @@ body.admin-open{overflow:hidden}
     editingProduct=product||null;$('productForm').hidden=false;
     $('productFormHeading').textContent=product?'تعديل منتج':'إضافة منتج';
     $('productId').value=product?.id||'';$('productName').value=product?.name||'';
-    $('productCategory').value=product?.category||'outer';$('productPrice').value=product?.price_egp??1500;
+    renderCategorySelect(product?.category||currentCategories[0]?.slug);$('productPrice').value=product?.price_egp??1500;
     $('productCode').value=product?.product_code||'';$('productDescription').value=product?.description||'';
     $('productSizes').value=(product?.sizes||[]).join(', ');
     const colors=Array.isArray(product?.colors)?product.colors:[];
