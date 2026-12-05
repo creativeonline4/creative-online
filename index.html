@@ -13,6 +13,13 @@ gtag('js',new Date());
 gtag('config','G-1LVD4Y9G5G');
 </script>
 
+<meta name="description" content="Creative Online - إسدالات وبيجامات وملابس حريمي. اطلبي مباشرة على واتساب.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Creative Online - ملابس حريمي">
+<meta property="og:description" content="إسدالات وبيجامات وملابس حريمي بأحلى الألوان. شوفي الموديلات واطلبي على واتساب.">
+<meta property="og:image" content="https://creativeonline4.github.io/creative-online/og-image.jpg">
+<meta property="og:url" content="https://creativeonline4.github.io/creative-online/">
+<meta name="twitter:card" content="summary_large_image">
 <title>Creative Online - ملابس حريمي</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Pacifico&display=swap" rel="stylesheet">
 
@@ -638,7 +645,7 @@ body.admin-open{overflow:hidden}
       c.appendChild(im);
       if(i===0){const t=document.createElement('span');t.className='tag';t.textContent='الرئيسية';c.appendChild(t);}
       if(it.file){const t=document.createElement('span');t.className='tag new';t.textContent='جديدة';c.appendChild(t);}
-      const col=document.createElement('input');col.placeholder='اللون (مثال: بيج)';col.value=it.color||'';col.maxLength=40;
+      const col=document.createElement('input');col.placeholder='اللون (اختاري من القايمة أو اكتبي)';col.value=it.color||'';col.maxLength=40;col.setAttribute('list','colorNamesList');
       col.addEventListener('input',()=>{it.color=col.value;});c.appendChild(col);
       const stock=document.createElement('select');
       stock.innerHTML='<option value="available">اللون متوفر</option><option value="unavailable">اللون غير متوفر</option>';
@@ -889,5 +896,7 @@ body.admin-open{overflow:hidden}
 })();
 </script>
 
+<datalist id="colorNamesList"><option value="أبيض"><option value="أوف وايت"><option value="كريمي"><option value="بيج"><option value="بيج فاتح"><option value="بيج غامق"><option value="رملي"><option value="كاكي"><option value="جملي"><option value="بني فاتح"><option value="بني"><option value="بني غامق"><option value="شوكولاتة"><option value="قهوة"><option value="أسود"><option value="رمادي"><option value="رمادي فاتح"><option value="رمادي غامق"><option value="فضي"><option value="أحمر"><option value="أحمر غامق"><option value="برجندي"><option value="نبيتي"><option value="طوبي"><option value="وردي"><option value="وردي فاتح"><option value="وردي غامق"><option value="فوشيا"><option value="روز"><option value="سالمون"><option value="مرجاني"><option value="برتقالي"><option value="أصفر"><option value="خردلي"><option value="ذهبي"><option value="أخضر"><option value="أخضر فاتح"><option value="أخضر غامق"><option value="زيتي"><option value="فستقي"><option value="نعناعي"><option value="تركواز"><option value="سماوي"><option value="أزرق"><option value="أزرق فاتح"><option value="كحلي"><option value="بترولي"><option value="لبني"><option value="بنفسجي"><option value="موف"><option value="لافندر"><option value="ليلكي"><option value="كاموفلاج"><option value="سادة"><option value="مورد"><option value="مخطط"></datalist>
+<script>document.addEventListener('click',function(e){try{var a=e.target.closest&&e.target.closest('a[href*="wa.me"],a[href*="whatsapp"]');if(!a||typeof gtag!=='function')return;var t=decodeURIComponent((a.href.split('text=')[1]||'')).slice(0,100);gtag('event','whatsapp_click',{order_text:t});}catch(_){}},true);</script>
 </body>
 </html>
