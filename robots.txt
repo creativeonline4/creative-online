@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://creativeonline4.github.io/creative-online/sitemap.xml
